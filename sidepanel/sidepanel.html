@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tutka — Syväluotaava Yksityisyys- ja Seurantapaneeli</title>
+  <link rel="stylesheet" href="../shared/styles.css">
+</head>
+<body class="tutka-sidepanel">
+  <!-- Header -->
+  <header class="tutka-header">
+    <div class="brand-group">
+      <div class="brand-logo-wrap">
+        <img src="../icons/icon-48.png" alt="Tutka">
+        <span id="sp-pulse-dot" class="radar-pulse-dot" title="Reaaliaikainen seurannan valvonta"></span>
+      </div>
+      <div class="brand-titles">
+        <div class="brand-name">
+          <span>TUTKA</span>
+          <span class="brand-tag">Syväanalyysi</span>
+        </div>
+        <div id="sp-active-domain" class="active-domain-line">Ladataan sivustoa…</div>
+      </div>
+    </div>
+
+    <div class="sp-toolbar-actions">
+      <button id="btn-sp-testbench" class="btn btn-xs" type="button" title="Avaa interaktiivinen antureiden testipenkki uuteen välilehteen">
+        Testipenkki
+      </button>
+      <button id="btn-sp-refresh" class="btn btn-xs" type="button" title="Skannaa aktiivinen välilehti uudelleen">
+        Päivitä skannaus
+      </button>
+      <button id="btn-sp-export" class="btn btn-xs" type="button" title="Lataa täydellinen JSON-turvaraportti">
+        Vie JSON-raportti
+      </button>
+    </div>
+  </header>
+
+  <!-- Real-Time Extension Watchdog Alert Banner -->
+  <section id="sp-ext-alert-banner" class="ext-alert-banner hidden" aria-label="Laajennusvahdin hälytys"></section>
+
+  <!-- Summary Strip -->
+  <section class="sp-summary-strip" aria-label="Sivuston turvayhteenveto">
+    <div class="sp-grade-compact">
+      <div id="sp-grade-badge" class="sp-grade-badge grade-safe">A+</div>
+      <div>
+        <div class="score-title-row">
+          <span id="sp-score-num" class="brand-name">100 / 100 pistettä</span>
+          <span id="sp-risk-pill" class="risk-pill risk-low">Matala riski</span>
+        </div>
+        <div id="sp-summary-line" class="score-subtext">Ei havaittuja aktiivisia seurantauhkia</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Global & Site Shield Toggles Bar -->
+  <section class="sp-toggles-bar" aria-label="Suojauskytkimet">
+    <div class="sp-profile-group">
+      <label for="sp-profile-selector">Profiili:</label>
+      <select id="sp-profile-selector" class="profile-select" title="Valitse sivustokohtainen suojausprofiili">
+        <option value="standard">Peruskäyttö</option>
+        <option value="strict" selected>Tiukka suojaus</option>
+        <option value="max">Maksimaalinen suojaus</option>
+      </select>
+    </div>
+
+    <label class="switch-label" title="Ota käyttöön tai poista käytöstä koko selaimen kattava seurainten esto">
+      <input type="checkbox" id="sp-toggle-global" class="switch-input" checked>
+      <span class="switch-slider"></span>
+      <span>Suojaus päällä</span>
+    </label>
+
+    <label class="switch-label" title="Lisää kohinaa sormenjälkiseurantaan (Canvas, WebGL, AudioContext)">
+      <input type="checkbox" id="sp-toggle-fp-shield" class="switch-input" checked>
+      <span class="switch-slider"></span>
+      <span>Sormenjälkisuojaus</span>
+    </label>
+
+    <label class="switch-label" title="Siivoa utm_*, fbclid, gclid, msclkid ja muut seurantaparametrit automaattisesti">
+      <input type="checkbox" id="sp-toggle-url-clean" class="switch-input" checked>
+      <span class="switch-slider"></span>
+      <span>URL-siivous</span>
+    </label>
+
+    <label class="switch-label" title="Salli seuraimet poikkeuksellisesti tällä sivustolla">
+      <input type="checkbox" id="sp-toggle-site-allow" class="switch-input">
+      <span class="switch-slider"></span>
+      <span>Salli tällä sivustolla</span>
+    </label>
+  </section>
+
+  <!-- 5 Interactive Navigation Tabs -->
+  <nav class="sp-tabs-nav" aria-label="Tutka-analyysivälilehdet">
+    <button type="button" class="sp-tab-btn active" data-tab="trackers">
+      <span>Seuraimet</span>
+      <span id="tab-count-trackers" class="sp-tab-count">0</span>
+    </button>
+    <button type="button" class="sp-tab-btn" data-tab="cookies">
+      <span>Evästeet</span>
+      <span id="tab-count-cookies" class="sp-tab-count">0</span>
+    </button>
+    <button type="button" class="sp-tab-btn" data-tab="fingerprints">
+      <span>Sormenjälki</span>
+      <span id="tab-count-fp" class="sp-tab-count">0</span>
+    </button>
+    <button type="button" class="sp-tab-btn" data-tab="storage">
+      <span>Tallennustila</span>
+      <span id="tab-count-storage" class="sp-tab-count">0</span>
+    </button>
+    <button type="button" class="sp-tab-btn" data-tab="extensions">
+      <span>Laajennukset</span>
+      <span id="tab-count-extensions" class="sp-tab-count">0</span>
+    </button>
+  </nav>
+
+  <!-- Main Tab Panes -->
+  <main class="sp-panel-content">
+    <!-- TAB 1: SEURAIMET (Trackers) -->
+    <section id="pane-trackers" class="sp-tab-pane active" aria-label="Verkkoseuraimet">
+      <div class="filter-bar">
+        <div class="search-row">
+          <input
+            type="search"
+            id="search-trackers"
+            class="search-input"
+            placeholder="Suodata toimialueen, yrityksen tai luokan mukaan…"
+          >
+          <button id="btn-sp-block-all-trackers" class="btn btn-danger" type="button">
+            Estä kaikki havaitut seuraimet
+          </button>
+        </div>
+        <div id="tracker-category-pills" class="pill-group">
+          <button type="button" class="filter-pill active" data-cat="all">Kaikki</button>
+          <button type="button" class="filter-pill" data-cat="advertising">Mainosverkot</button>
+          <button type="button" class="filter-pill" data-cat="analytics">Analytiikka</button>
+          <button type="button" class="filter-pill" data-cat="session_replay">Istuntotallennus</button>
+          <button type="button" class="filter-pill" data-cat="fingerprinting">Sormenjälki</button>
+          <button type="button" class="filter-pill" data-cat="social">Some-seuraimet</button>
+        </div>
+      </div>
+
+      <div class="stripped-params-box">
+        <div class="section-header">
+          <span class="section-title">Siivotut &amp; havaitut URL-seurantaparametrit</span>
+        </div>
+        <div id="list-stripped-params" class="inspector-list"></div>
+      </div>
+
+      <div class="section-header">
+        <span class="section-title">Kolmannen osapuolen verkkoseuraimet</span>
+      </div>
+      <div id="list-trackers" class="inspector-list"></div>
+    </section>
+
+    <!-- TAB 2: EVÄSTEET (Cookies) -->
+    <section id="pane-cookies" class="sp-tab-pane" aria-label="Evästeet">
+      <div class="filter-bar">
+        <div class="search-row">
+          <input
+            type="search"
+            id="search-cookies"
+            class="search-input"
+            placeholder="Etsi evästeen nimellä tai toimialueella…"
+          >
+        </div>
+        <div id="cookie-filter-pills" class="pill-group">
+          <button type="button" class="filter-pill active" data-cookie-filter="all">Kaikki</button>
+          <button type="button" class="filter-pill" data-cookie-filter="tracking">Seurantaevästeet</button>
+          <button type="button" class="filter-pill" data-cookie-filter="thirdParty">3. osapuoli</button>
+          <button type="button" class="filter-pill" data-cookie-filter="firstParty">1. osapuoli</button>
+        </div>
+        <div class="pill-group">
+          <button id="btn-cookies-del-tracking" class="btn btn-xs btn-danger" type="button">
+            Poista seurantaevästeet
+          </button>
+          <button id="btn-cookies-del-3p" class="btn btn-xs btn-danger" type="button">
+            Poista 3. osapuolen evästeet
+          </button>
+          <button id="btn-cookies-del-all" class="btn btn-xs" type="button">
+            Poista kaikki sivuston evästeet
+          </button>
+        </div>
+      </div>
+      <div id="list-cookies" class="inspector-list"></div>
+    </section>
+
+    <!-- TAB 3: SORMENJÄLKI & DOM (Fingerprinting & Pixels) -->
+    <section id="pane-fingerprints" class="sp-tab-pane" aria-label="Sormenjälki ja DOM-seuranta">
+      <div class="filter-bar">
+        <div class="toggle-row-card">
+          <div>
+            <div class="brand-name">Aktiivinen sormenjälkisuojaus (Canvas/WebGL/Audio kohinasuojaus)</div>
+            <div class="score-subtext">Muuttaa sormenjälkitunnisteita huomaamattomasti jokaisella istunnolla</div>
+          </div>
+          <label class="switch-label">
+            <input type="checkbox" id="sp-pane-fp-toggle" class="switch-input" checked>
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <span class="section-title">Sormenjälkiseurannan API-kutsut</span>
+      </div>
+      <div id="list-fingerprints" class="inspector-list" style="margin-bottom: 16px;"></div>
+
+      <div class="section-header">
+        <span class="section-title">Seurantapikselit (1x1 piilokuvat) &amp; Kolmannen osapuolen kehykset (iframes)</span>
+      </div>
+      <div id="list-dom-trackers" class="inspector-list" style="margin-bottom: 16px;"></div>
+
+      <div class="section-header">
+        <span class="section-title">Sivulle injektoidut laajennusskriptit (chrome-extension://)</span>
+      </div>
+      <div id="list-injected-extensions" class="inspector-list"></div>
+    </section>
+
+    <!-- TAB 4: TALLENNUSTILA (Storage) -->
+    <section id="pane-storage" class="sp-tab-pane" aria-label="Paikallinen tallennustila">
+      <div class="filter-bar">
+        <div class="pill-group">
+          <button id="btn-storage-clean-tracking" class="btn btn-danger" type="button">
+            Puhdista seurantadata
+          </button>
+          <button id="btn-storage-clear-all" class="btn" type="button">
+            Tyhjennä kaikki tallennustilat
+          </button>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <span class="section-title">LocalStorage &amp; SessionStorage -avaimet</span>
+      </div>
+      <div id="list-storage-kv" class="inspector-list" style="margin-bottom: 16px;"></div>
+
+      <div class="section-header">
+        <span class="section-title">IndexedDB-tietokannat, CacheStorage &amp; Service Workerit</span>
+      </div>
+      <div id="list-storage-advanced" class="inspector-list"></div>
+    </section>
+
+    <!-- TAB 5: LAAJENNUKSET (Extensions) -->
+    <section id="pane-extensions" class="sp-tab-pane" aria-label="Asennetut selainlaajennukset">
+      <div class="filter-bar">
+        <div class="search-row">
+          <input
+            type="search"
+            id="search-extensions"
+            class="search-input"
+            placeholder="Suodata laajennuksia nimen tai käyttöoikeuden mukaan…"
+          >
+        </div>
+      </div>
+      <div id="list-extensions" class="inspector-list"></div>
+    </section>
+  </main>
+
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>

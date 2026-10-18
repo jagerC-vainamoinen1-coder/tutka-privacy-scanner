@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tutka — Seurannan ja Suojauksen Testipenkki</title>
+  <link rel="stylesheet" href="../shared/styles.css" />
+  <style>
+    body.tutka-testbench {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.08), transparent 40%),
+        radial-gradient(circle at 85% 15%, rgba(16, 185, 129, 0.08), transparent 40%),
+        var(--bg-base);
+      color: var(--text-primary);
+      padding: 0 0 48px;
+    }
+
+    .tb-container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 20px 0;
+    }
+
+    .tb-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding: 20px 22px;
+      background: linear-gradient(135deg, rgba(21, 30, 49, 0.96) 0%, rgba(15, 23, 42, 0.96) 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      margin-bottom: 18px;
+    }
+
+    .tb-hero-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .tb-hero-logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 30% 30%, rgba(56, 189, 248, 0.22), rgba(16, 185, 129, 0.1));
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      flex-shrink: 0;
+    }
+
+    .tb-hero-logo img {
+      width: 34px;
+      height: 34px;
+    }
+
+    .tb-hero-title {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tb-hero-sub {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      max-width: 650px;
+    }
+
+    .tb-hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tb-status-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .tb-status-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .tb-status-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+    }
+
+    .tb-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 640px) {
+      .tb-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .tb-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s ease;
+    }
+
+    .tb-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .tb-card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .tb-card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tb-step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--accent-cyan-bg);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .tb-card-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      margin-top: 4px;
+    }
+
+    .tb-canvas-preview-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+    }
+
+    #testCanvas2d {
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: #0f172a;
+      flex-shrink: 0;
+    }
+
+    .tb-output {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      min-height: 68px;
+      max-height: 190px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .tb-output.status-ok {
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #D1FAE5;
+    }
+
+    .tb-output.status-warn {
+      border-color: rgba(245, 158, 11, 0.4);
+      color: #FEF3C7;
+    }
+
+    .tb-live-log-panel {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+    }
+
+    .tb-live-feed {
+      margin-top: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .tb-feed-entry {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 4px 6px;
+      border-bottom: 1px solid rgba(31, 41, 55, 0.6);
+    }
+
+    .tb-hidden-sandbox {
+      position: relative;
+      min-height: 24px;
+      padding: 4px 8px;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body class="tutka-testbench">
+  <header class="tutka-header">
+    <div class="brand-group">
+      <div class="brand-logo-wrap">
+        <img src="../icons/icon-48.png" alt="Tutka" />
+        <span class="radar-pulse-dot" id="benchRadarDot"></span>
+      </div>
+      <div class="brand-titles">
+        <div class="brand-name">
+          <span>Tutka</span>
+          <span class="brand-tag">Testipenkki</span>
+        </div>
+        <div class="active-domain-line" id="benchCurrentUrl">Simulaatio- ja varmennusympäristö</div>
+      </div>
+    </div>
+    <div class="tb-hero-actions">
+      <span class="badge badge-info" id="hookStatusBadge">Tarkistetaan sensoria…</span>
+      <span class="badge badge-safe" id="activeProfileBadge">Profiili: Tiukka</span>
+    </div>
+  </header>
+
+  <main class="tb-container">
+    <section class="tb-hero">
+      <div class="tb-hero-left">
+        <div class="tb-hero-logo">
+          <img src="../icons/icon-128.png" alt="Tutka logo" />
+        </div>
+        <div>
+          <h1 class="tb-hero-title">
+            Tutka — Seurannan ja Suojauksen Testipenkki
+          </h1>
+          <p class="tb-hero-sub">
+            Tällä interaktiivisella testisivulla voit simuloida oikeita sormenjälkitekniikoita, URL-seurantaparametreja,
+            seurantaevästeitä, piilotettuja 1×1-pikseleitä ja taustabeaconeja sekä varmistaa Tutkan suojausprofiilien toiminnan.
+          </p>
+        </div>
+      </div>
+      <div class="tb-hero-actions">
+        <button type="button" class="btn btn-primary-cta" id="btnRunAllTests" style="width: auto; padding: 10px 18px;">
+          Suorita kaikki testit kerralla
+        </button>
+        <button type="button" class="btn" id="btnResetBench">
+          Tyhjennä tulokset
+        </button>
+      </div>
+    </section>
+
+    <section class="tb-status-bar">
+      <div class="tb-status-card">
+        <div>
+          <div class="tb-status-label">MAIN World -sensori</div>
+          <div style="font-size: 12px; color: var(--text-primary); margin-top: 2px;" id="statusHookText">Tarkistetaan…</div>
+        </div>
+        <span class="badge badge-safe" id="statusHookPill">Aktiivinen</span>
+      </div>
+      <div class="tb-status-card">
+        <div>
+          <div class="tb-status-label">Sormenjälkisuojan tila</div>
+          <div style="font-size: 12px; color: var(--text-primary); margin-top: 2px;" id="statusShieldText">Kohinasuoja päällä</div>
+        </div>
+        <span class="badge badge-info" id="statusShieldPill">Suojattu</span>
+      </div>
+      <div class="tb-status-card">
+        <div>
+          <div class="tb-status-label">Havaitut telemetriatapahtumat</div>
+          <div style="font-size: 12px; color: var(--text-primary); margin-top: 2px;" id="statusEventsCount">0 tapahtumaa tässä istunnossa</div>
+        </div>
+        <span class="badge badge-purple" id="statusEventsBadge">0 kpl</span>
+      </div>
+    </section>
+
+    <section class="tb-grid">
+      <!-- 1. URL Tracking Parameters -->
+      <article class="tb-card">
+        <div>
+          <div class="tb-card-header">
+            <div>
+              <h2 class="tb-card-title">
+                <span class="tb-step-num">1</span>
+                <span>URL-seurantaparametrien simulointi</span>
+              </h2>
+              <p class="tb-card-desc">
+                Lisää osoiteriville <code>?utm_source=tutka_test&amp;utm_campaign=privacy_audit&amp;fbclid=IwAR99887766&amp;gclid=Cj0KCQjw_test&amp;msclkid=bb112233</code> ja käynnistää Tutkan URL-siivouksen.
+              </p>
+            </div>
+            <button type="button" class="btn btn-safe" id="btnTestUrlParams">Suorita testi</button>
+          </div>
+        </div>
+        <div class="tb-output" id="outUrlParams">Odottaa suoritusta… Paina "Suorita testi" testataksesi URL-parametrien siivousta.</div>
+      </article>
+
+      <!-- 2. Canvas 2D Fingerprinting -->
+      <article class="tb-card">
+        <div>
+          <div class="tb-card-header">
+            <div>
+              <h2 class="tb-card-title">
+                <span class="tb-step-num">2</span>
+                <span>Canvas 2D -sormenjälkitesti</span>
+              </h2>
+              <p class="tb-card-desc">
+                Piirtää tekstiä, liukuvärejä ja emojeja Canvas-elementtiin, lukee <code>toDataURL()</code>-tiivisteen ja tarkistaa, muokkasiko Tutkan 1-bittinen kohinasuoja pikseleitä.
+              </p>
+            </div>
+            <button type="button" class="btn btn-safe" id="btnTestCanvas">Suorita testi</button>
+          </div>
+          <div class="tb-canvas-preview-row" style="margin-top: 10px;">
+            <canvas id="testCanvas2d" width="240" height="52"></canvas>
+            <div style="font-size: 11px; color: var(--text-secondary);">
+              Live 2D Canvas -testinäyte (240×52px)<br />
+              <span id="canvasHashBadge" style="font-family: var(--font-mono); color: var(--accent-cyan);">Hash: —</span>
+            </div>
+          </div>
+        </div>
+        <div class="tb-output" id="outCanvas">Odottaa suoritusta…</div>
+      </article>
+
+      <!-- 3. WebGL GPU Renderer Probing -->
+      <article class="tb-card">
+        <div>
+          <div class="tb-card-header">
+            <div>
+              <h2 class="tb-card-title">
+                <span class="tb-step-num">3</span>
+                <span>WebGL-näytönohjainurkinta</span>
+              </h2>
+              <p class="tb-card-desc">
+                Kysyy <code>WEBGL_debug_renderer_info</code>-laajennuksella <code>UNMASKED_VENDOR_WEBGL (37445)</code> ja <code>UNMASKED_RENDERER_WEBGL (37446)</code> -arvoja.
+              </p>
+            </div>
+            <button type="button" class="btn btn-safe" id="btnTestWebgl">Suorita testi</button>
+          </div>
+        </div>
+        <div class="tb-output" id="outWebgl">Odottaa suoritusta…</div>
+      </article>
+
+      <!-- 4. AudioContext & Font Enumeration -->
+      <article class="tb-card">
+        <div>
+          <div class="tb-card-header">
+            <div>
+              <h2 class="tb-card-title">
+                <span class="tb-step-num">4</span>
+                <span>AudioContext &amp; Fonttilistaus</span>
+              </h2>
+              <p class="tb-card-desc">
+                Suorittaa <code>AudioBuffer.getChannelData()</code>-laskennan sekä luotaa 22 eri fonttiperhettä <code>document.fonts.check()</code>-kutsulla.
+              </p>
+            </div>
+            <button type="button" class="btn btn-safe" id="btnTestAudioFonts">Suorita testi</button>
+          </div>
+        </div>
+        <div class="tb-output" id="outAudioFonts">Odottaa suoritusta…</div>
+      </article>
+
+      <!-- 5. WebRTC, Battery & SendBeacon -->
+      <article class="tb-card">
+        <div>
+          <div class="tb-card-header">
+            <div>
+              <h2 class="tb-card-title">
+                <span class="tb-step-num">5</span>
+                <span>WebRTC, Battery &amp; SendBeacon -testi</span>
+              </h2>
+              <p class="tb-card-desc">
+                Avaa <code>RTCPeerConnection</code>-yhteyden STUN-palvelimella, lukee <code>navigator.getBattery()</code> ja lähettää 3. osapuolen <code>navigator.sendBeacon()</code>-viestin.
+              </p>
+            </div>
+            <button type="button" class="btn btn-safe" id="btnTestWebrtcBeacon">Suorita testi</button>
+          </div>
+        </div>
+        <div class="tb-output" id="outWebrtcBeacon">Odottaa suoritusta…</div>
+      </article>
+
+      <!-- 6. Tracking Cookies & LocalStorage -->
+      <article class="tb-card">
+        <div>
+          <div class="tb-card-header">
+            <div>
+              <h2 class="tb-card-title">
+                <span class="tb-step-num">6</span>
+                <span>Seurantaevästeiden ja LocalStorage-tunnisteiden luonti</span>
+              </h2>
+              <p class="tb-card-desc">
+                Luo testievästeet (<code>_ga</code>, <code>_fbp</code>, <code>_hjid</code>, <code>MUID</code>) sekä <code>localStorage</code> / <code>sessionStorage</code> -avaimet (<code>_ga</code>, <code>_fbp</code>, <code>mp_test_mixpanel</code>, <code>_clck</code>, <code>fpjs_visitor_id</code>).
+              </p>
+            </div>
+            <button type="button" class="btn btn-safe" id="btnTestStorageCookies">Suorita testi</button>
+          </div>
+        </div>
+        <div class="tb-output" id="outStorageCookies">Odottaa suoritusta…</div>
+      </article>
+
+      <!-- 7. Hidden 1x1 Pixels & 3rd-Party Iframes -->
+      <article class="tb-card" style="grid-column: 1 / -1;">
+        <div>
+          <div class="tb-card-header">
+            <div>
+              <h2 class="tb-card-title">
+                <span class="tb-step-num">7</span>
+                <span>Piilotetut 1×1-seurantapikselit &amp; Kolmannen osapuolen skriptit</span>
+              </h2>
+              <p class="tb-card-desc">
+                Injektoi DOM-puuhun piilotetun 1×1-seurantapikselin (<code>https://pixel.facebook.com/tr?id=12345&amp;ev=PageView</code>) sekä näkymättömän 1×1-seurantakehyksen (<code>&lt;iframe width="1" height="1"&gt;</code>).
+              </p>
+            </div>
+            <button type="button" class="btn btn-safe" id="btnTestDomPixels">Suorita testi</button>
+          </div>
+          <div class="tb-hidden-sandbox" id="domPixelSandbox" style="margin-top: 10px;">
+            DOM-pikselien hiekkalaatikko (injektoidut 1×1-elementit sijoitetaan tähän)
+          </div>
+        </div>
+        <div class="tb-output" id="outDomPixels">Odottaa suoritusta…</div>
+      </article>
+    </section>
+
+    <!-- Live Sensor Event Feed -->
+    <section class="tb-live-log-panel">
+      <div class="section-header">
+        <span class="section-title">Reaaliaikainen Tutka-telemetrialoki (__tutka_telemetry__)</span>
+        <button type="button" class="btn btn-xs" id="btnClearTelemetryFeed">Tyhjennä loki</button>
+      </div>
+      <div class="tb-live-feed" id="liveTelemetryFeed">
+        <div style="color: var(--text-muted);">Suorita mikä tahansa yllä oleva testi nähdäksesi Tutkan kaappaamat API-kutsut reaaliajassa…</div>
+      </div>
+    </section>
+  </main>
+
+  <script src="tracker-test-bench.js"></script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tutka — Yksityisyys- ja Seurantavahti</title>
+  <link rel="stylesheet" href="../shared/styles.css">
+</head>
+<body class="tutka-popup">
+  <!-- Header -->
+  <header class="tutka-header">
+    <div class="brand-group">
+      <div class="brand-logo-wrap">
+        <img src="../icons/icon-48.png" alt="Tutka">
+        <span id="live-pulse-dot" class="radar-pulse-dot" title="Reaaliaikainen valvonta aktiivinen"></span>
+      </div>
+      <div class="brand-titles">
+        <div class="brand-name">
+          <span>TUTKA</span>
+          <span class="brand-tag">Vahti</span>
+        </div>
+        <div id="active-domain" class="active-domain-line" title="Tarkasteltava verkkosivusto">Ladataan sivustoa…</div>
+      </div>
+    </div>
+
+    <label class="switch-label" title="Kytke verkkoseurainten automaattinen esto päälle tai pois">
+      <span>Suojaus päällä</span>
+      <input type="checkbox" id="toggle-global-blocking" class="switch-input" checked>
+      <span class="switch-slider"></span>
+    </label>
+  </header>
+
+  <!-- Real-Time Extension Watchdog Alert Banner -->
+  <section id="popup-ext-alert-banner" class="ext-alert-banner hidden" aria-label="Laajennusvahdin hälytys"></section>
+
+  <!-- Privacy Score Hero -->
+  <section class="score-hero" aria-label="Yksityisyysarvosana">
+    <div id="grade-ring" class="grade-ring grade-safe">
+      <span id="grade-letter" class="grade-letter">A+</span>
+      <span id="grade-score" class="grade-score-num">100/100</span>
+    </div>
+    <div class="score-details">
+      <div class="score-title-row">
+        <span class="score-label">Yksityisyysarvosana</span>
+        <span id="risk-pill" class="risk-pill risk-low">Matala riski</span>
+      </div>
+      <div id="score-summary" class="score-summary-text">Analysoidaan sivuston liikennettä ja seuraimia…</div>
+      <div id="score-subtext" class="score-subtext">Reaaliaikainen Manifest V3 -suojaus</div>
+    </div>
+  </section>
+
+  <!-- Site Protection Profile Selector -->
+  <section class="profile-selector-card" aria-label="Sivuston suojausprofiili">
+    <div class="profile-selector-top">
+      <span class="section-title">Sivuston suojausprofiili</span>
+      <select id="select-protection-profile" class="profile-select" aria-label="Valitse suojausprofiili">
+        <option value="standard">Peruskäyttö</option>
+        <option value="strict" selected>Tiukka suojaus</option>
+        <option value="max">Maksimaalinen suojaus</option>
+      </select>
+    </div>
+    <div id="popup-profile-pills" class="profile-pills-row">
+      <button type="button" class="profile-pill-btn" data-profile="standard">Peruskäyttö</button>
+      <button type="button" class="profile-pill-btn active" data-profile="strict">Tiukka</button>
+      <button type="button" class="profile-pill-btn" data-profile="max">Maksimaalinen</button>
+    </div>
+    <div id="profile-desc-text" class="profile-desc-line">
+      Estää seuraimet, siivoaa URL-seurantaparametrit ja suojaa sormenjäljen.
+    </div>
+  </section>
+
+  <!-- 5 Metric Cards -->
+  <section class="metrics-grid" aria-label="Yhteenvetomittarit">
+    <div class="metric-card">
+      <div class="metric-top">
+        <span>Seuraimet</span>
+        <span class="badge badge-info" id="metric-trackers-badge">0 estetty</span>
+      </div>
+      <div class="metric-value" id="metric-trackers-val">0</div>
+      <div class="metric-sub" id="metric-trackers-sub">Verkkoseuraimet</div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-top">
+        <span>Evästeet</span>
+        <span class="badge badge-warning" id="metric-cookies-badge">0 seuranta</span>
+      </div>
+      <div class="metric-value" id="metric-cookies-val">0</div>
+      <div class="metric-sub" id="metric-cookies-sub">1. &amp; 3. osapuoli</div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-top">
+        <span>Sormenjälki</span>
+        <span class="badge badge-safe" id="metric-fp-badge">Suojattu</span>
+      </div>
+      <div class="metric-value" id="metric-fp-val">0</div>
+      <div class="metric-sub" id="metric-fp-sub">API-yritykset</div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-top">
+        <span>Tallennustila</span>
+        <span class="badge badge-neutral" id="metric-storage-badge">0 pikseliä</span>
+      </div>
+      <div class="metric-value" id="metric-storage-val">0</div>
+      <div class="metric-sub" id="metric-storage-sub">Avaimet &amp; kannat</div>
+    </div>
+
+    <div class="metric-card span-2">
+      <div class="metric-top">
+        <span>Laajennukset</span>
+        <span class="badge badge-purple" id="metric-ext-badge">0 korkea riski</span>
+      </div>
+      <div class="metric-value" id="metric-ext-val">0</div>
+      <div class="metric-sub" id="metric-ext-sub">Asennetut selainlaajennukset</div>
+    </div>
+  </section>
+
+  <!-- Top Detected Threats List -->
+  <section class="section-block" aria-label="Suurimmat havaitut uhat">
+    <div class="section-header">
+      <span class="section-title">Havaitut kriittisimmät kohteet</span>
+      <button id="btn-refresh-popup" class="btn btn-xs" type="button" title="Skannaa sivu uudelleen">Päivitä</button>
+    </div>
+    <div id="top-threats-list" class="threat-list">
+      <div class="empty-state">
+        <div class="empty-state-title">Ei havaittuja seurantauhkia</div>
+        <div class="empty-state-desc">Sivustolla ei ole toistaiseksi havaittu aktiivisia seuraimia.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick Action Bar -->
+  <section class="section-block" aria-label="Pikatoiminnot">
+    <div class="section-header">
+      <span class="section-title">Pikatoiminnot &amp; Suojaukset</span>
+      <span id="url-clean-badge" class="badge badge-info">0 URL-parametria siivottu</span>
+    </div>
+    <div class="quick-actions-grid">
+      <button id="btn-block-all-trackers" class="btn btn-danger" type="button">
+        Estä kaikki seuraimet
+      </button>
+      <button id="btn-clean-tracking-cookies" class="btn btn-safe" type="button">
+        Siivoa seurantaevästeet
+      </button>
+      <label class="toggle-row-card" title="Lisää kohinaa Canvas-, WebGL- ja AudioContext-sormenjälkiseurantaan">
+        <span class="switch-label">Sormenjälkisuojaus</span>
+        <input type="checkbox" id="toggle-fp-shield" class="switch-input" checked>
+        <span class="switch-slider"></span>
+      </label>
+      <label class="toggle-row-card" title="Poista automaattisesti utm_*, fbclid, gclid, msclkid ja muut seurantaparametrit osoitteista">
+        <span class="switch-label">URL-siivous</span>
+        <input type="checkbox" id="toggle-url-cleaning" class="switch-input" checked>
+        <span class="switch-slider"></span>
+      </label>
+      <label class="toggle-row-card" style="grid-column: span 2;" title="Ohita seurainten esto tällä sivustolla, jos sivusto ei toimi oikein">
+        <span class="switch-label">Salli seuraimet poikkeuksellisesti tällä sivustolla</span>
+        <input type="checkbox" id="toggle-site-allowlist" class="switch-input">
+        <span class="switch-slider"></span>
+      </label>
+    </div>
+  </section>
+
+  <!-- Primary CTA: Open Side Panel & Test Bench -->
+  <footer class="popup-footer">
+    <div class="popup-footer-actions">
+      <button id="btn-open-sidepanel" class="btn btn-primary-cta" type="button">
+        Avaa syväluotaava Tutka-paneeli (Side Panel)
+      </button>
+      <button id="btn-open-testbench" class="btn btn-secondary-cta" type="button">
+        Avaa Testipenkki (Testaa kaikki anturit)
+      </button>
+    </div>
+  </footer>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
