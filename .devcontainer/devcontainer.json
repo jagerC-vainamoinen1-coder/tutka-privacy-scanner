@@ -1,0 +1,30 @@
+{
+  "name": "Tutka Privacy Scanner",
+  "portsAttributes": {
+    "30000-60000": {
+      "label": "Antigravity Hub",
+      "visibility": "public",
+      "onAutoForward": "silent"
+    },
+    "8080": {
+      "label": "Testipenkki HTTP Server",
+      "visibility": "public",
+      "onAutoForward": "openBrowser"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "google.google-antigravity"
+      ],
+      "settings": {
+        "portsAttributes": {
+          "30000-60000": {
+            "visibility": "public",
+            "onAutoForward": "silent"
+          }
+        }
+      }
+    }
+  }
+}
