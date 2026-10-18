@@ -1,0 +1,12 @@
+{
+  "remote.portsAttributes": {
+    "30000-60000": {
+      "visibility": "public",
+      "onAutoForward": "silent"
+    },
+    "8080": {
+      "label": "Testipenkki HTTP Server",
+      "onAutoForward": "openBrowser"
+    }
+  }
+}
