@@ -1,0 +1,34 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Käynnistä Testipenkki (HTTP Server :8080)",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "8080", "--directory", "test"],
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Aja Validointi & Pakkaus (validate-extension.py)",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["test/validate-extension.py"],
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Avaa Chrome laajennuksella (Työpöytä VS Code)",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:8080/tracker-test-bench.html",
+      "webRoot": "${workspaceFolder}",
+      "runtimeArgs": [
+        "--load-extension=${workspaceFolder}",
+        "--no-first-run",
+        "--no-default-browser-check"
+      ],
+      "preLaunchTask": "serve-testbench"
+    }
+  ]
+}
