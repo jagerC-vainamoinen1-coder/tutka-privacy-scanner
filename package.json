@@ -1,0 +1,22 @@
+{
+  "name": "tutka-privacy-scanner",
+  "version": "1.0.0",
+  "description": "Tutka — Yksityisyys- ja Seurantavahti (Chrome Extension Manifest V3)",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "python3 test/validate-extension.py",
+    "validate": "python3 test/validate-extension.py",
+    "serve:testbench": "python3 -m http.server 8080 --directory test"
+  },
+  "keywords": [
+    "chrome-extension",
+    "manifest-v3",
+    "privacy",
+    "tracker-blocking",
+    "anti-fingerprinting",
+    "cookie-cleaner"
+  ],
+  "author": "jagerC-vainamoinen1-coder",
+  "license": "MIT"
+}
