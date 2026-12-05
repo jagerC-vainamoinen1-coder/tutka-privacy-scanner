@@ -1,7 +1,7 @@
 # Tutka — Yksityisyys- ja Seurantavahti (Chrome Manifest V3)
 
 **Tutka** on kevyt, nopea ja syväluotaava suomenkielinen Chrome-laajennus (Manifest V3), joka tunnistaa ja hallitsee verkkosivustojen seurantaohjelmat, evästeet, selaimen sormenjälkiseurannan (fingerprinting), paikallisen tallennustilan seurantatunnisteet, piilotetut 1×1-seurantapikselit sekä selaimeen asennetut muut laajennukset.
-
+"Please use it wisely"
 ---
 
 ## Ominaisuudet
