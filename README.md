@@ -43,24 +43,6 @@
 - **Popup (`390px`)**: Avautuu työkalupalkin Tutka-kuvakkeesta. Näyttää sivuston yksityisyysarvosanan (`A+`–`F`), 5 avainmittaria, kriittisimmät uhat pikapoistolla, pikatoiminnot ja painikkeen sivupaneelin avaamiseen.
 - **Side Panel (Sivupaneeli)**: Pysyy auki selaimen reunassa selaamisen rinnalla, päivittyy automaattisesti välilehteä vaihdettaessa, tarjoaa 5 interaktiivista välilehteä haku- ja luokkasuodattimilla sekä mahdollistaa täydellisen **JSON-turvaraportin viennin**.
 
----
-
-## Asennusohjeet (Chrome / Brave / Edge)
-
-1. Avaa Chrome-selain ja siirry osoitteeseen:
-   ```text
-   chrome://extensions
-   ```
-2. Kytke oikeasta yläkulmasta **Kehittäjätila** (*Developer mode*) päälle.
-3. Napsauta vasemmasta yläkulmasta **Lataa pakkaamaton** (*Load unpacked*).
-4. Valitse tämä kansio:
-   ```text
-   /home/imfriend/.gemini/antigravity-cli/scratch/tutka-privacy-scanner
-   ```
-5. Kiinnitä **Tutka — Yksityisyys- ja Seurantavahti** selaimen työkalupalkkiin palapelikuvakkeesta.
-
----
-
 ## Kansiorakenne
 
 ```text
